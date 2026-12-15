@@ -23,3 +23,4 @@ __pycache__/
 
 # Local data lake (moves to R2 later)
 data/lake/
+.neon

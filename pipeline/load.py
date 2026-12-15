@@ -66,13 +66,15 @@ class LoadResult:
 
 
 def connect(database_url: str) -> Engine:
-    engine = create_engine(database_url)
+    # Neon pauses when idle; the first connection can take a few seconds to wake it.
+    engine = create_engine(database_url, connect_args={"connect_timeout": 20})
     try:
         with engine.connect():
             pass
     except OperationalError as exc:
         raise RuntimeError(
-            "Cannot reach the database. Is it running? Start it with: docker compose up -d"
+            f"Cannot reach the database at {engine.url.host}. Local: is Docker running "
+            "(docker compose up -d)? Neon: check DATABASE_URL in .env and your network."
         ) from exc
     return engine
 
