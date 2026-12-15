@@ -1,0 +1,31 @@
+# Conda environment for the Quake buffer PoC pipeline.
+# Create:  mamba env create -f environment.yml
+# Update:  mamba env update -f environment.yml --prune
+# Use:     conda activate quake-pipeline
+name: quake-pipeline
+channels:
+  - conda-forge          # only conda-forge: mixing channels breaks GDAL builds
+dependencies:
+  - python=3.12
+  # --- Ingest (whiteboard step 01) ---
+  - gdal                 # ogr2ogr / ogrinfo command-line tools + Python bindings
+  - libgdal-arrow-parquet  # lets GDAL read/write (Geo)Parquet
+  # --- Analysis (step 02) ---
+  - geopandas
+  - shapely
+  - pyproj
+  - pyarrow              # GeoParquet read/write for GeoPandas
+  # --- Load into PostGIS (Neon later, local Docker first) ---
+  - sqlalchemy
+  - geoalchemy2
+  - psycopg
+  # --- Data lake (Cloudflare R2 is S3-compatible) ---
+  - boto3
+  # --- Dashboard ---
+  - streamlit
+  # --- Dev tooling ---
+  - python-dotenv        # loads secrets from .env locally
+  - requests
+  - pytest
+  - ruff
+  - ipykernel            # use the env from Jupyter / VS Code notebooks

@@ -1,0 +1,17 @@
+[project]
+name = "quake-pipeline"
+version = "0.1.0"
+description = "Quake buffer PoC: USGS feed -> GDAL -> GeoPandas buffers -> GeoParquet -> PostGIS"
+requires-python = ">=3.12"
+# Dependencies are managed in environment.yml (conda-forge), because GDAL needs it.
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

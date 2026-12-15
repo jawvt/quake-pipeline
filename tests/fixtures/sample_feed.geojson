@@ -1,0 +1,16 @@
+{"type": "FeatureCollection",
+ "metadata": {"title": "Test fixture: four events, only the first should survive step 01"},
+ "features": [
+  {"type": "Feature", "id": "ca_quake",
+   "properties": {"mag": 3.1, "magType": "ml", "place": "4 km WSW of Colma, CA", "time": 1765411200000, "updated": 1765414800000, "status": "reviewed", "net": "nc", "url": "https://example.test/1", "type": "earthquake"},
+   "geometry": {"type": "Point", "coordinates": [-122.42, 37.77, 8.1]}},
+  {"type": "Feature", "id": "ca_blast",
+   "properties": {"mag": 2.6, "magType": "ml", "place": "5 km S of Tracy, CA", "time": 1765411200000, "updated": 1765414800000, "status": "reviewed", "net": "nc", "url": "https://example.test/2", "type": "quarry blast"},
+   "geometry": {"type": "Point", "coordinates": [-121.43, 37.69, 0.0]}},
+  {"type": "Feature", "id": "nv_quake",
+   "properties": {"mag": 2.9, "magType": "ml", "place": "10 km N of Reno, Nevada", "time": 1765411200000, "updated": 1765414800000, "status": "reviewed", "net": "nn", "url": "https://example.test/3", "type": "earthquake"},
+   "geometry": {"type": "Point", "coordinates": [-119.81, 39.53, 5.0]}},
+  {"type": "Feature", "id": "far_offshore",
+   "properties": {"mag": 3.5, "magType": "mw", "place": "152 km W of Ferndale, California", "time": 1765411200000, "updated": 1765414800000, "status": "reviewed", "net": "us", "url": "https://example.test/4", "type": "earthquake"},
+   "geometry": {"type": "Point", "coordinates": [-126.06, 40.58, 10.0]}}
+ ]}

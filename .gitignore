@@ -1,0 +1,22 @@
+# Secrets: never commit
+.env
+*.tfvars
+# Data: lives in the data lake, not git
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+*.parquet
+*.gpkg
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# Terraform
+.terraform/
+*.tfstate*
+# OS / editor
+.DS_Store
+.vscode/
+.claude/settings.local.json
