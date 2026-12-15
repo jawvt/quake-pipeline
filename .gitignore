@@ -20,3 +20,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .claude/settings.local.json
+
+# Local data lake (moves to R2 later)
+data/lake/
