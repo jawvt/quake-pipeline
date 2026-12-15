@@ -4,6 +4,8 @@ Each component of the Quake buffer pipeline: what it does, and why.
 
 **The flow:** USGS feed → GDAL → GeoPandas → data lake (Cloudflare R2) → PostGIS (Neon) → QGIS / RustGIS
 
+GitHub Actions runs this whole flow every hour, at 17 minutes past (UTC).
+
 ## The pipeline, in order
 
 | Component | What it does | Why |
@@ -23,9 +25,10 @@ Each component of the Quake buffer pipeline: what it does, and why.
 | Component | What it does | Why |
 | --- | --- | --- |
 | **Conda** | Installs Python, GDAL and the other libraries in one separate environment. | GDAL is hard to install any other way, and a separate environment keeps this project from breaking others. |
-| **Docker** | Runs a local copy of PostGIS on the Mac. | The tests run against it, so they never touch the real data in Neon. |
+| **Docker** | Runs a local copy of PostGIS on the Mac. | The tests run against it, so they never touch the real data in Neon. GitHub Actions starts its own temporary copy for the tests it runs. |
 | **Git and GitHub** | Save every change to the code. | You can see what changed, undo mistakes, and review changes before they go in. |
 | **GitHub Actions** | Runs the tests on every change, and runs the whole pipeline every hour on GitHub's computers. | The data stays current without a laptop switched on, and a broken change is caught before it is merged. A failed run sends you an email. |
-| **Tests** (pytest) | Run each step on small sample data and check the result. | They catch a broken step before it reaches real data. |
+| **Tests** (pytest) | Run each step on small sample data and check the result. | They catch a broken step before it reaches real data. They run on the Mac and on every pull request. |
 | **Neon CLI** | Links this folder to the Neon project and writes its connection details into `.env`. | No copying database addresses or passwords by hand. |
 | **`.env` file** | Holds settings, the Neon connection and the R2 keys. | Keeps passwords out of the code and out of GitHub, which is public. |
+| **GitHub secrets** | Hold the Neon connection and the R2 keys for the hourly run. | The hourly run needs them, but `.env` never leaves the Mac. GitHub keeps them hidden, even in a public repo. |
