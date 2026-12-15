@@ -58,6 +58,26 @@ tests (`TEST_DATABASE_URL`), and can stand in for Neon: see `.env.example`.
 Settings (feed URL, buffer distance, CRS, folders) come from `.env`; see `.env.example`.
 To rebuild the boundary: `python scripts/build_boundary.py`.
 
+## GitHub Actions
+
+| Workflow | When | What |
+|---|---|---|
+| `.github/workflows/ci.yml` | every pull request and push to `main` | `ruff` and `pytest`, with the database tests against a throwaway PostGIS container |
+| `.github/workflows/pipeline.yml` | every hour at :17 UTC, or **Run workflow** in the Actions tab | `python -m pipeline` with `LAKE_BACKEND=r2`, loading Neon |
+
+The hourly run needs these repository secrets (Settings → Secrets and variables →
+Actions): `DATABASE_URL_UNPOOLED`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. To copy just those from `.env`:
+
+```bash
+for name in DATABASE_URL_UNPOOLED R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+  grep "^$name=" .env | cut -d= -f2- | gh secret set "$name"
+done
+```
+
+Only one run touches Neon at a time; a failed run emails you. GitHub pauses scheduled
+workflows in a public repo after 60 days without a commit; re-enable it in the Actions tab.
+
 ## Layout
 
 | Folder | What goes there |

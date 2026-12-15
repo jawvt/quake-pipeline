@@ -1,0 +1,48 @@
+# Tests and lint on every pull request and every push to main.
+# The database tests run against a throwaway PostGIS container, never Neon.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgis:
+        # Same image as compose.yaml. POSTGRES_DB is created with PostGIS enabled.
+        image: imresamu/postgis:17-3.5
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: quakes_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d quakes_test"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/quakes_test
+    defaults:
+      run:
+        shell: bash -el {0}   # login shell, so the conda environment is active
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - run: python scripts/check_env.py
+      - run: ruff check .
+      - run: pytest -ra

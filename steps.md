@@ -25,6 +25,7 @@ Each component of the Quake buffer pipeline: what it does, and why.
 | **Conda** | Installs Python, GDAL and the other libraries in one separate environment. | GDAL is hard to install any other way, and a separate environment keeps this project from breaking others. |
 | **Docker** | Runs a local copy of PostGIS on the Mac. | The tests run against it, so they never touch the real data in Neon. |
 | **Git and GitHub** | Save every change to the code. | You can see what changed, undo mistakes, and review changes before they go in. |
+| **GitHub Actions** | Runs the tests on every change, and runs the whole pipeline every hour on GitHub's computers. | The data stays current without a laptop switched on, and a broken change is caught before it is merged. A failed run sends you an email. |
 | **Tests** (pytest) | Run each step on small sample data and check the result. | They catch a broken step before it reaches real data. |
 | **Neon CLI** | Links this folder to the Neon project and writes its connection details into `.env`. | No copying database addresses or passwords by hand. |
 | **`.env` file** | Holds settings, the Neon connection and the R2 keys. | Keeps passwords out of the code and out of GitHub, which is public. |
