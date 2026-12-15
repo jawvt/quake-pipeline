@@ -20,13 +20,14 @@ def main() -> int:
     try:
         if not s.database_url:
             raise RuntimeError("DATABASE_URL is not set; see .env.example")
+        store = lake.make_lake(s)  # checks lake settings before any work is done
         kept = ingest.run(s.feed_url, s.raw_feed, s.boundary_path, s.quakes, s.target_crs)
         if kept == 0:
             log.info("No California earthquakes in the feed; nothing more to do this run")
             return 0
         buffer.run(s.quakes, s.buffers, s.buffer_meters)
-        snapshot = lake.write_snapshot(s.buffers, s.lake_dir, run_at)
-        load.run(snapshot, s.database_url)
+        snapshot = store.write(s.buffers, run_at)
+        load.run(snapshot.local_path, s.database_url)
     except Exception:
         log.exception("Pipeline failed")
         return 1

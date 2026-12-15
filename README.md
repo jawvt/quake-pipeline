@@ -25,7 +25,7 @@ ruff check .           # style and common-bug checks
 |---|---|---|---|
 | 01 · GDAL ingest | `pipeline/ingest.py` | USGS feed (saved to `data/raw/usgs_feed.geojson`) | `data/processed/quakes.parquet` |
 | 02 · GeoPandas buffer | `pipeline/buffer.py` | `quakes.parquet` | `data/processed/quake_buffers.parquet` |
-| 03a · Lake snapshot | `pipeline/lake.py` | `quake_buffers.parquet` | `data/lake/quake_buffers/run_date=YYYY-MM-DD/quake_buffers_THHMMSSZ.parquet` |
+| 03a · Lake snapshot | `pipeline/lake.py` | `quake_buffers.parquet` | `quake_buffers/run_date=YYYY-MM-DD/quake_buffers_THHMMSSZ.parquet` in `data/lake/` or the R2 bucket |
 | 03b · Load PostGIS | `pipeline/load.py` | the lake snapshot | table `quake_buffers` in the `quakes` database |
 
 **Step 01** keeps events where `type = 'earthquake'` that fall inside California's
@@ -39,7 +39,9 @@ millisecond times to UTC timestamps, and fails if any circle's area is more than
 1% off π·r² (about 314 km²). It refuses data that isn't in meters.
 
 **Step 03** keeps every run's buffers in the data lake, unchanged, in a folder per
-UTC date (a local folder for now; Cloudflare R2 later). It then upserts them into
+UTC date. `LAKE_BACKEND=local` uses `data/lake/`; `LAKE_BACKEND=r2` uploads to a
+Cloudflare R2 bucket and confirms the upload's size (check the R2 settings first with
+`python scripts/check_r2.py`). It then upserts them into
 PostGIS by USGS `id` in one transaction: new quakes are inserted, a known quake is
 updated only when USGS has revised it, and re-runs never create duplicates. A SQL
 check that every buffer is valid and about 314 km² must pass, or nothing is saved.
