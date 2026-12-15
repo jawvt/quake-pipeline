@@ -5,7 +5,7 @@ variables and secrets. Every setting has a default so the pipeline runs out of t
 """
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -24,6 +24,11 @@ class Settings:
     processed_dir: Path
     lake_dir: Path
     database_url: str | None
+    lake_backend: str = "local"
+    r2_account_id: str | None = None
+    r2_access_key_id: str | None = None
+    r2_secret_access_key: str | None = field(default=None, repr=False)  # never printed
+    r2_bucket: str | None = None
 
     @property
     def raw_feed(self) -> Path:
@@ -51,4 +56,9 @@ def load_settings() -> Settings:
         processed_dir=Path(os.getenv("PROCESSED_DIR", ROOT / "data/processed")),
         lake_dir=ROOT / os.getenv("LAKE_DIR", "data/lake"),  # absolute paths pass through
         database_url=os.getenv("DATABASE_URL"),
+        lake_backend=os.getenv("LAKE_BACKEND", "local").strip().lower(),
+        r2_account_id=os.getenv("R2_ACCOUNT_ID") or None,
+        r2_access_key_id=os.getenv("R2_ACCESS_KEY_ID") or None,
+        r2_secret_access_key=os.getenv("R2_SECRET_ACCESS_KEY") or None,
+        r2_bucket=os.getenv("R2_BUCKET") or None,
     )
