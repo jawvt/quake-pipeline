@@ -1,6 +1,6 @@
-"""Step 03b tests. They need the local PostGIS (docker compose up -d) and use the
-separate quakes_test database, so your real data is never touched. Without a
-database they are skipped, not failed."""
+"""Step 03b tests. They need the local PostGIS (docker compose up -d) and its
+quakes_test database, named in TEST_DATABASE_URL in .env, so your real data (local
+or Neon) is never touched. Without a test database they are skipped, not failed."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -12,7 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from pipeline.buffer import make_buffers
-from pipeline.config import load_settings
+from pipeline.config import database_url
 from pipeline.load import AreaCheckError, connect, load_buffers
 
 T0 = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
@@ -20,12 +20,12 @@ T0 = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
 
 @pytest.fixture
 def engine():
-    url = os.getenv("TEST_DATABASE_URL")
+    url = database_url(os.getenv("TEST_DATABASE_URL"))
     if not url:
-        base = load_settings().database_url
-        if not base:
-            pytest.skip("DATABASE_URL not set")
-        url = make_url(base).set(database="quakes_test").render_as_string(hide_password=False)
+        pytest.skip("TEST_DATABASE_URL not set; see .env.example")
+    # These tests drop the table before each run: never let them near real data.
+    if not make_url(url).database.endswith("_test"):
+        pytest.fail("TEST_DATABASE_URL must name a database ending in _test")
     try:
         eng = connect(url)
     except RuntimeError:

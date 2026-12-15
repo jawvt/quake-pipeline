@@ -9,7 +9,8 @@ GeoParquet in Cloudflare R2 → PostGIS on Neon → pg_featureserv + Streamlit o
 mamba env create -f environment.yml   # installs GDAL, GeoPandas, etc. from conda-forge
 conda activate quake-pipeline
 cp .env.example .env                   # then set POSTGRES_PASSWORD (any value)
-docker compose up -d                   # start local PostGIS (Docker Desktop must be running)
+neon init --no-config                  # link Neon; fills DATABASE_URL(_UNPOOLED) in .env
+docker compose up -d                   # local PostGIS for tests (Docker Desktop must be running)
 python scripts/check_env.py            # should end with "Environment OK"
 ```
 
@@ -26,7 +27,7 @@ ruff check .           # style and common-bug checks
 | 01 · GDAL ingest | `pipeline/ingest.py` | USGS feed (saved to `data/raw/usgs_feed.geojson`) | `data/processed/quakes.parquet` |
 | 02 · GeoPandas buffer | `pipeline/buffer.py` | `quakes.parquet` | `data/processed/quake_buffers.parquet` |
 | 03a · Lake snapshot | `pipeline/lake.py` | `quake_buffers.parquet` | `quake_buffers/run_date=YYYY-MM-DD/quake_buffers_THHMMSSZ.parquet` in `data/lake/` or the R2 bucket |
-| 03b · Load PostGIS | `pipeline/load.py` | the lake snapshot | table `quake_buffers` in the `quakes` database |
+| 03b · Load PostGIS | `pipeline/load.py` | the lake snapshot | table `quake_buffers` in Neon (or local PostGIS) |
 
 **Step 01** keeps events where `type = 'earthquake'` that fall inside California's
 TIGER 2025 boundary (`data/reference/california.geojson`, which includes state
@@ -47,7 +48,11 @@ updated only when USGS has revised it, and re-runs never create duplicates. A SQ
 check that every buffer is valid and about 314 km² must pass, or nothing is saved.
 The table is defined in `pipeline/sql/schema.sql` and created on the first run.
 
-**See the data in QGIS:** Browser panel → PostgreSQL → New Connection. Host
+**Databases:** the pipeline loads Neon (`DATABASE_URL_UNPOOLED`, Neon's direct
+address, else `DATABASE_URL`). The local Docker PostGIS holds `quakes_test` for the
+tests (`TEST_DATABASE_URL`), and can stand in for Neon: see `.env.example`.
+
+**See the local data in QGIS:** Browser panel → PostgreSQL → New Connection. Host
 `localhost`, port `5432`, database `quakes`, user `postgres`, password from `.env`.
 
 Settings (feed URL, buffer distance, CRS, folders) come from `.env`; see `.env.example`.
