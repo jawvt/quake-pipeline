@@ -8,15 +8,16 @@ GeoParquet in Cloudflare R2 → PostGIS on Neon → pg_featureserv + Streamlit o
 ```bash
 mamba env create -f environment.yml   # installs GDAL, GeoPandas, etc. from conda-forge
 conda activate quake-pipeline
-cp .env.example .env                   # then fill in values as you reach each step
+cp .env.example .env                   # then set POSTGRES_PASSWORD (any value)
+docker compose up -d                   # start local PostGIS (Docker Desktop must be running)
 python scripts/check_env.py            # should end with "Environment OK"
 ```
 
-## Run steps 01-02
+## Run the pipeline (steps 01-03)
 
 ```bash
-python -m pipeline     # download feed -> California quakes -> 10 km buffers
-pytest                 # offline tests for both steps
+python -m pipeline     # feed -> California quakes -> 10 km buffers -> lake + PostGIS
+pytest                 # tests; database tests skip if PostGIS isn't running
 ruff check .           # style and common-bug checks
 ```
 
@@ -24,6 +25,8 @@ ruff check .           # style and common-bug checks
 |---|---|---|---|
 | 01 · GDAL ingest | `pipeline/ingest.py` | USGS feed (saved to `data/raw/usgs_feed.geojson`) | `data/processed/quakes.parquet` |
 | 02 · GeoPandas buffer | `pipeline/buffer.py` | `quakes.parquet` | `data/processed/quake_buffers.parquet` |
+| 03a · Lake snapshot | `pipeline/lake.py` | `quake_buffers.parquet` | `data/lake/quake_buffers/run_date=YYYY-MM-DD/quake_buffers_THHMMSSZ.parquet` |
+| 03b · Load PostGIS | `pipeline/load.py` | the lake snapshot | table `quake_buffers` in the `quakes` database |
 
 **Step 01** keeps events where `type = 'earthquake'` that fall inside California's
 TIGER 2025 boundary (`data/reference/california.geojson`, which includes state
@@ -34,6 +37,16 @@ quakes is not an error: the run stops cleanly after step 01.
 **Step 02** buffers each quake by `BUFFER_METERS` (default 10 km), converts USGS
 millisecond times to UTC timestamps, and fails if any circle's area is more than
 1% off π·r² (about 314 km²). It refuses data that isn't in meters.
+
+**Step 03** keeps every run's buffers in the data lake, unchanged, in a folder per
+UTC date (a local folder for now; Cloudflare R2 later). It then upserts them into
+PostGIS by USGS `id` in one transaction: new quakes are inserted, a known quake is
+updated only when USGS has revised it, and re-runs never create duplicates. A SQL
+check that every buffer is valid and about 314 km² must pass, or nothing is saved.
+The table is defined in `pipeline/sql/schema.sql` and created on the first run.
+
+**See the data in QGIS:** Browser panel → PostgreSQL → New Connection. Host
+`localhost`, port `5432`, database `quakes`, user `postgres`, password from `.env`.
 
 Settings (feed URL, buffer distance, CRS, folders) come from `.env`; see `.env.example`.
 To rebuild the boundary: `python scripts/build_boundary.py`.
@@ -46,5 +59,6 @@ To rebuild the boundary: `python scripts/build_boundary.py`.
 | `scripts/` | One-off helpers, e.g. `check_env.py` |
 | `tests/` | pytest tests, run in CI on every pull request |
 | `app/` | Streamlit dashboard |
-| `infra/` | Terraform, docker compose |
-| `data/` | `raw/`, `processed/`: local run output (git-ignored); `reference/`: the California boundary (committed) |
+| `infra/` | Database setup scripts; Terraform later |
+| `compose.yaml` | Local PostGIS (`docker compose up -d`) |
+| `data/` | `raw/`, `processed/`, `lake/`: local run output (git-ignored); `reference/`: the California boundary (committed) |

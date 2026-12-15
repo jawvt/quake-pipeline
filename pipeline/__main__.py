@@ -7,7 +7,7 @@ Exit codes: 0 = success (including a quiet week with no California quakes),
 import logging
 import sys
 
-from pipeline import buffer, ingest
+from pipeline import buffer, ingest, lake, load
 from pipeline.config import load_settings
 
 log = logging.getLogger("pipeline")
@@ -16,12 +16,17 @@ log = logging.getLogger("pipeline")
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     s = load_settings()
+    run_at = lake.now()
     try:
+        if not s.database_url:
+            raise RuntimeError("DATABASE_URL is not set; see .env.example")
         kept = ingest.run(s.feed_url, s.raw_feed, s.boundary_path, s.quakes, s.target_crs)
         if kept == 0:
             log.info("No California earthquakes in the feed; nothing more to do this run")
             return 0
         buffer.run(s.quakes, s.buffers, s.buffer_meters)
+        snapshot = lake.write_snapshot(s.buffers, s.lake_dir, run_at)
+        load.run(snapshot, s.database_url)
     except Exception:
         log.exception("Pipeline failed")
         return 1

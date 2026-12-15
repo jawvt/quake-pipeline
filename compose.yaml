@@ -1,0 +1,24 @@
+# Local PostGIS for development.  Start: docker compose up -d   Stop: docker compose down
+# Reads POSTGRES_PASSWORD from .env in this folder.
+name: quake-pipeline
+services:
+  db:
+    # Multi-arch build of the official PostGIS image (runs natively on Apple Silicon).
+    # Postgres 17 + PostGIS 3.5 matches what Neon runs.
+    image: imresamu/postgis:17-3.5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: quakes
+    ports:
+      - "127.0.0.1:5432:5432"   # reachable from this Mac only, not your network
+    volumes:
+      - pgdata:/var/lib/postgresql/data      # data survives restarts
+      - ./infra/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d quakes"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

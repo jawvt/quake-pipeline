@@ -22,6 +22,8 @@ class Settings:
     buffer_meters: float
     raw_dir: Path
     processed_dir: Path
+    lake_dir: Path
+    database_url: str | None
 
     @property
     def raw_feed(self) -> Path:
@@ -47,4 +49,6 @@ def load_settings() -> Settings:
         buffer_meters=float(os.getenv("BUFFER_METERS", "10000")),
         raw_dir=Path(os.getenv("RAW_DIR", ROOT / "data/raw")),
         processed_dir=Path(os.getenv("PROCESSED_DIR", ROOT / "data/processed")),
+        lake_dir=ROOT / os.getenv("LAKE_DIR", "data/lake"),  # absolute paths pass through
+        database_url=os.getenv("DATABASE_URL"),
     )

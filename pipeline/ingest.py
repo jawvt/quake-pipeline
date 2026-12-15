@@ -20,8 +20,9 @@ from requests.adapters import HTTPAdapter, Retry
 
 log = logging.getLogger(__name__)
 
-# Columns carried forward. `id` (e.g. "ci40123456") is the key step 4 upserts on.
-KEEP_FIELDS = ["id", "mag", "magType", "place", "time", "updated", "status", "net", "url"]
+# Columns carried forward. `id` (e.g. "ci40123456") is the key step 03 upserts on;
+# `ids` lists every id USGS links to the same event.
+KEEP_FIELDS = ["id", "ids", "mag", "magType", "place", "time", "updated", "status", "net", "url"]
 
 
 class FeedError(RuntimeError):
