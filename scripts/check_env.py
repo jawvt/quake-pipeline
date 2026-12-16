@@ -1,7 +1,7 @@
 """Check that the conda environment has every tool the pipeline needs.
 
 Run:  conda activate quake-pipeline && python scripts/check_env.py
-The pipeline itself (steps 01-02) runs with:  python -m pipeline
+The pipeline itself (steps 01-03) runs with:  python -m pipeline
 """
 
 import shutil

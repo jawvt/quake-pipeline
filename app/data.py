@@ -4,6 +4,7 @@ Kept apart from the Streamlit page so it can be tested without a browser.
 """
 
 import os
+from datetime import datetime
 
 import geopandas as gpd
 import pandas as pd
@@ -14,16 +15,17 @@ from pipeline.config import database_url
 # California quakes are shown in California time; the lake and database stay in UTC.
 DISPLAY_TZ = "America/Los_Angeles"
 
-# Fixed magnitude bands, so a colour means the same thing on every refresh.
-# ColorBrewer YlOrRd (sequential, colour-blind safe), RGBA with some transparency
+# Fixed magnitude bands, so a color means the same thing on every refresh.
+# ColorBrewer YlOrRd (sequential, color-blind safe), RGBA with some transparency
 # so overlapping circles stay visible.
-MAG_CLASSES = [  # (lowest magnitude in the band, legend label, fill colour)
+MAG_CLASSES = [  # (lowest magnitude in the band, legend label, fill color)
     (5.0, "5.0 and up", [189, 0, 38, 170]),
     (4.0, "4.0 – 4.9", [240, 59, 32, 160]),
     (3.0, "3.0 – 3.9", [253, 141, 60, 150]),
     (float("-inf"), "below 3.0", [254, 204, 92, 140]),
 ]
-NO_MAG = ("unknown", [189, 189, 189, 140])  # USGS gave no magnitude: grey, not the low end
+NO_MAG = ("unknown", [189, 189, 189, 140])  # USGS gave no magnitude: gray, not the low end
+FEED_MIN_MAG = 2.5  # the USGS feed only lists quakes of magnitude 2.5 and up
 
 QUERY = """
 SELECT id, mag, mag_type, place, time, updated, status, net, url,
@@ -55,8 +57,28 @@ def load_quakes(engine: Engine) -> gpd.GeoDataFrame:
         return gpd.read_postgis(text(QUERY), conn, geom_col="geom")
 
 
+def filter_quakes(
+    quakes: gpd.GeoDataFrame,
+    *,
+    since: datetime | None = None,
+    min_mag: float = FEED_MIN_MAG,
+    reviewed_only: bool = False,
+) -> gpd.GeoDataFrame:
+    """The quakes the dashboard's filters ask for, still newest first.
+
+    Quakes USGS gave no magnitude stay in (drawn gray) until min_mag is raised
+    above the feed's minimum, so they are never silently dropped.
+    """
+    keep = (quakes["mag"] >= min_mag) | (quakes["mag"].isna() & (min_mag <= FEED_MIN_MAG))
+    if since is not None:
+        keep &= quakes["time"] >= since
+    if reviewed_only:
+        keep &= quakes["status"] == "reviewed"
+    return quakes[keep]
+
+
 def mag_class(mag: float | None) -> tuple[str, list[int]]:
-    """The legend label and fill colour for a magnitude."""
+    """The legend label and fill color for a magnitude."""
     if mag is None or pd.isna(mag):
         return NO_MAG
     for low, label, color in MAG_CLASSES:
@@ -73,7 +95,7 @@ def local_time(ts: pd.Series) -> pd.Series:
 
 
 def map_rows(quakes: gpd.GeoDataFrame) -> pd.DataFrame:
-    """One row per quake for a pydeck PolygonLayer: outline coordinates, colour, tooltip text."""
+    """One row per quake for a pydeck PolygonLayer: outline coordinates, color, tooltip text."""
     if quakes.crs is None or quakes.crs.to_epsg() != 4326:
         raise ValueError("map_rows needs longitude/latitude (EPSG:4326)")
     classes = [mag_class(m) for m in quakes["mag"]]
