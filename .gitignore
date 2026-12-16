@@ -22,6 +22,6 @@ __pycache__/
 .vscode/
 .claude/settings.local.json
 
-# Local data lake (moves to R2 later)
+# Local data lake (LAKE_BACKEND=local); the hourly run uses R2
 data/lake/
 .neon

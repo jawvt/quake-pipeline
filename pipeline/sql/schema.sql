@@ -1,4 +1,4 @@
--- The table the API and dashboard read. Safe to run on every load: nothing is
+-- The table the dashboard and QGIS read. Safe to run on every load: nothing is
 -- created twice. Works the same on local PostGIS and on Neon.
 CREATE EXTENSION IF NOT EXISTS postgis;
 

@@ -1,13 +1,22 @@
-"""Dashboard data tests: colours, map rows, and reading the table back from PostGIS."""
+"""Dashboard data tests: colors, map rows, and reading the table back from PostGIS."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import geopandas as gpd
 import pandas as pd
 import pytest
 from shapely import Point
 
-from app.data import MAG_CLASSES, NO_MAG, connect, load_quakes, local_time, mag_class, map_rows
+from app.data import (
+    MAG_CLASSES,
+    NO_MAG,
+    connect,
+    filter_quakes,
+    load_quakes,
+    local_time,
+    mag_class,
+    map_rows,
+)
 from pipeline.buffer import make_buffers
 from pipeline.load import load_buffers
 
@@ -24,9 +33,36 @@ def test_magnitude_bands(mag, label):
 
 
 @pytest.mark.parametrize("mag", [None, float("nan")])
-def test_missing_magnitude_is_grey_not_the_lowest_band(mag):
+def test_missing_magnitude_is_gray_not_the_lowest_band(mag):
     assert mag_class(mag) == NO_MAG
     assert NO_MAG[1] not in [color for _, _, color in MAG_CLASSES]
+
+
+def sample_quakes():
+    return gpd.GeoDataFrame(
+        {
+            "id": ["big", "small", "nomag", "old"],
+            "mag": [4.5, 2.6, None, 3.0],
+            "status": ["reviewed", "automatic", "automatic", "reviewed"],
+            "time": [T0, T0, T0, T0 - timedelta(days=10)],
+        },
+        geometry=[Point(0, 0)] * 4,
+        crs="EPSG:4326",
+    )
+
+
+def test_default_filters_keep_everything_including_missing_magnitude():
+    assert list(filter_quakes(sample_quakes())["id"]) == ["big", "small", "nomag", "old"]
+
+
+def test_raising_the_magnitude_drops_small_and_unknown_quakes():
+    assert list(filter_quakes(sample_quakes(), min_mag=3.0)["id"]) == ["big", "old"]
+
+
+def test_time_window_and_reviewed_only():
+    since = T0 - timedelta(days=7)
+    assert list(filter_quakes(sample_quakes(), since=since)["id"]) == ["big", "small", "nomag"]
+    assert list(filter_quakes(sample_quakes(), since=since, reviewed_only=True)["id"]) == ["big"]
 
 
 def test_local_time_is_california_time():

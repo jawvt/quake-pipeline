@@ -1,7 +1,10 @@
-"""California quake dashboard.   Run:  streamlit run app/dashboard.py
+"""California quake dashboard.
 
-Reads the quake_buffers table the hourly pipeline keeps up to date in Neon
-(DATABASE_URL in .env). Read-only: it never changes the database.
+Run locally:  streamlit run app/dashboard.py --server.address localhost
+Hosted on Streamlit Community Cloud from this repo's main branch (see README).
+
+Reads the quake_buffers table the hourly pipeline keeps up to date in Neon, using
+DATABASE_URL from Streamlit secrets or .env. Read-only: it never changes the database.
 """
 
 import sys
@@ -10,22 +13,29 @@ from pathlib import Path
 
 import pydeck as pdk
 import streamlit as st
+from sqlalchemy.exc import SQLAlchemyError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so `app` and `pipeline` import
 
 from app.data import (  # noqa: E402
     DISPLAY_TZ,
+    FEED_MIN_MAG,
     MAG_CLASSES,
     NO_MAG,
     connect,
     dashboard_database_url,
+    filter_quakes,
     load_quakes,
     local_time,
     map_rows,
 )
 from pipeline.config import database_url  # noqa: E402
 
-st.set_page_config(page_title="California quakes", page_icon="🌎", layout="wide")
+ASSETS = Path(__file__).parent / "assets"
+st.set_page_config(
+    page_title="California quakes", page_icon=str(ASSETS / "favicon.png"), layout="wide"
+)
+st.logo(str(ASSETS / "logo.png"), size="large")
 
 WINDOWS = {
     "Last 24 hours": timedelta(hours=24),
@@ -72,11 +82,16 @@ def ago(when: datetime) -> str:
 
 
 # --- Filters -----------------------------------------------------------------
-all_quakes = quakes()
+try:
+    all_quakes = quakes()
+except SQLAlchemyError as exc:
+    print(f"Dashboard could not read quake_buffers: {exc}", file=sys.stderr)  # server log only
+    st.error("Couldn't load the quakes from the database right now. Please try again in a minute.")
+    st.stop()
 with st.sidebar:
     st.header("Filters")
     window = st.selectbox("When", list(WINDOWS), index=1)
-    min_mag = st.slider("Smallest magnitude", 2.5, 7.0, 2.5, step=0.1)
+    min_mag = st.slider("Smallest magnitude", FEED_MIN_MAG, 7.0, FEED_MIN_MAG, step=0.1)
     reviewed_only = st.checkbox(
         "Reviewed only", help="Only quakes a USGS seismologist has checked, not automatic ones"
     )
@@ -85,11 +100,8 @@ with st.sidebar:
         st.rerun()
     st.caption("Data is cached for 10 minutes; the pipeline adds new quakes every hour.")
 
-shown = all_quakes[all_quakes["mag"].fillna(0) >= min_mag]
-if WINDOWS[window]:
-    shown = shown[shown["time"] >= datetime.now(UTC) - WINDOWS[window]]
-if reviewed_only:
-    shown = shown[shown["status"] == "reviewed"]
+since = datetime.now(UTC) - WINDOWS[window] if WINDOWS[window] else None
+shown = filter_quakes(all_quakes, since=since, min_mag=min_mag, reviewed_only=reviewed_only)
 
 # --- Header and headline numbers ------------------------------------------------
 st.title("California earthquakes")
