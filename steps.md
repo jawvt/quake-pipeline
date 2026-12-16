@@ -1,6 +1,11 @@
 # Steps
 
-Each component of the Quake buffer pipeline: what it does, and why.
+I wanted to design a basic, end-to-end geospatial data pipeline, using open-source and
+free cloud tools, that takes data from a public API all the way to a polished dashboard.
+As my use case, I chose the live USGS earthquake feed, keeping only earthquakes of
+magnitude 2.5 or greater in California.
+
+Each component of the Quake buffer pipeline.
 
 **The flow:** USGS feed → GDAL → GeoPandas → data lake (Cloudflare R2) → PostGIS (Neon) → Streamlit dashboard and QGIS / RustGIS
 
