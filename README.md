@@ -153,9 +153,3 @@ next visitor wakes it in about 30 seconds.
 | `infra/initdb/` | Creates the `quakes_test` database the first time the local PostGIS starts |
 | `compose.yaml` | Local PostGIS (`docker compose up -d`) |
 | `data/` | `raw/`, `processed/`, `lake/`: local run output (git-ignored); `reference/`: the California boundary (committed) |
-
-## What's next
-
-- **pg_featureserv**: a web API over `quake_buffers`, so QGIS and web maps can load
-  the circles from a URL without a database password.
-- **Hosting for the API**, for example Google Cloud Run, with its setup in Terraform under `infra/`.

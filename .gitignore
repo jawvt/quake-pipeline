@@ -1,7 +1,6 @@
 # Secrets: never commit
 .env
 .streamlit/secrets.toml
-*.tfvars
 # Data: lives in the data lake, not git
 data/raw/*
 data/processed/*
@@ -14,9 +13,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
-# Terraform
-.terraform/
-*.tfstate*
 # OS / editor
 .DS_Store
 .vscode/
