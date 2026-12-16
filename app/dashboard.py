@@ -23,6 +23,7 @@ from app.data import (  # noqa: E402
     local_time,
     map_rows,
 )
+from pipeline.config import database_url  # noqa: E402
 
 st.set_page_config(page_title="California quakes", page_icon="🌎", layout="wide")
 
@@ -37,11 +38,23 @@ CALIFORNIA = pdk.ViewState(latitude=37.2, longitude=-119.4, zoom=4.7)
 
 @st.cache_resource
 def engine():
-    url = dashboard_database_url()
+    url = database_address()
     if not url:
-        st.error("DATABASE_URL is not set. Add Neon's address to .env (see .env.example).")
+        st.error(
+            "DATABASE_URL is not set. Locally, add Neon's address to .env (see .env.example); "
+            "on Streamlit Community Cloud, add it to the app's Secrets."
+        )
         st.stop()
     return connect(url)
+
+
+def database_address() -> str | None:
+    """Streamlit secrets first (how Community Cloud supplies it), else .env."""
+    try:
+        from_secrets = st.secrets.get("DATABASE_URL")
+    except FileNotFoundError:  # no secrets.toml: running locally from .env
+        from_secrets = None
+    return database_url(from_secrets) if from_secrets else dashboard_database_url()
 
 
 @st.cache_data(ttl=600, show_spinner="Loading quakes (Neon may take a few seconds to wake)…")

@@ -1,5 +1,6 @@
 # Secrets: never commit
 .env
+.streamlit/secrets.toml
 *.tfvars
 # Data: lives in the data lake, not git
 data/raw/*

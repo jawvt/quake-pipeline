@@ -19,7 +19,7 @@ GitHub Actions runs this whole flow every hour, at 17 minutes past (UTC).
 | **Data lake on Cloudflare R2** (step 03a) | Uploads a copy of every run's circles to cloud storage, in a folder for that date, and never changes them. | Keeps history: you can see what was known at any hour, or rebuild the database from it. R2's free tier covers files this size, and it has no download fees. |
 | **PostGIS on Neon** (step 03b) | A cloud database holding one row per quake, always up to date. | Maps and apps can query it quickly, from anywhere. Re-runs update quakes USGS has revised instead of adding duplicates. Neon pauses when idle, so it uses no computing time between runs. |
 | **QGIS / RustGIS** | Show the circles on a map. | To see the result and check it looks right. |
-| **Streamlit dashboard** | A web page with a map of the circles coloured by magnitude, a table of the quakes, and filters. | Anyone can see the latest quakes without installing GIS software. It only reads the database, so it can't damage the data. |
+| **Streamlit dashboard** (Streamlit Community Cloud) | A public web page with a map of the circles coloured by magnitude, a table of the quakes, and filters. It is hosted free by Streamlit and updates itself from GitHub. | Anyone can see the latest quakes from a link, without installing GIS software. It logs in to Neon as a read-only user, so even if its password leaked, nobody could change the data. |
 
 ## Behind the scenes
 
