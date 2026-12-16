@@ -31,11 +31,10 @@ from app.data import (  # noqa: E402
 )
 from pipeline.config import database_url  # noqa: E402
 
-ASSETS = Path(__file__).parent / "assets"
+ASSETS = Path(__file__).parent / "assets"  # favicon.png: the AW browser-tab icon
 st.set_page_config(
     page_title="California quakes", page_icon=str(ASSETS / "favicon.png"), layout="wide"
 )
-st.logo(str(ASSETS / "logo.png"), size="large")
 
 WINDOWS = {
     "Last 24 hours": timedelta(hours=24),

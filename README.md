@@ -110,7 +110,7 @@ Times are shown in California time; the lake and database stay in UTC. Results a
 cached for 10 minutes (**Reload data** clears it). If the database can't be reached,
 the page says so instead of showing an error. The page is `app/dashboard.py`; the code
 that reads and filters the data is `app/data.py`, tested in `tests/test_dashboard.py`.
-The logo and browser-tab icon are in `app/assets/`.
+Its browser-tab icon is the AW logo, `app/assets/favicon.png`.
 
 **Which database address it uses:** `DATABASE_URL` from `.streamlit/secrets.toml` when
 that file exists, else `DATABASE_URL` from `.env` (Neon's pooled address, made for
@@ -145,7 +145,7 @@ next visitor wakes it in about 30 seconds.
 | Path | What goes there |
 |---|---|
 | `pipeline/` | Pipeline steps: `ingest.py` (01), `buffer.py` (02), `lake.py` (03a), `load.py` (03b); `config.py` reads settings; `sql/schema.sql` defines the table |
-| `app/` | Streamlit dashboard: `dashboard.py` (the page), `data.py` (reads and filters the data), `requirements.txt` (for hosting), `assets/` (logo and tab icon) |
+| `app/` | Streamlit dashboard: `dashboard.py` (the page), `data.py` (reads and filters the data), `requirements.txt` (for hosting), `assets/` (AW logo: the dashboard's tab icon and the README image) |
 | `scripts/` | Helpers: `check_env.py`, `check_r2.py`, `build_boundary.py`, `create_dashboard_role.py` |
 | `tests/` | pytest tests (`conftest.py` sets up the test database); run in CI on every pull request |
 | `.github/workflows/` | CI and the hourly pipeline run |
