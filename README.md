@@ -61,8 +61,10 @@ To rebuild the boundary: `python scripts/build_boundary.py`.
 ## Dashboard
 
 ```bash
-streamlit run app/dashboard.py   # opens http://localhost:8501
+streamlit run app/dashboard.py --server.address localhost   # opens http://localhost:8501
 ```
+
+`--server.address localhost` keeps it to this Mac; without it, others on your network can open it.
 
 A Streamlit page (`app/dashboard.py`) that reads `quake_buffers` from Neon: a map of the
 10 km circles coloured by magnitude, headline numbers, a table with links to each
@@ -70,6 +72,26 @@ USGS event page, and filters for time window, magnitude and review status. It on
 reads the database. It uses `DATABASE_URL` (Neon's pooled address, made for apps),
 else `DATABASE_URL_UNPOOLED`, caches results for 10 minutes, and shows times in
 California time. The database code is in `app/data.py`, tested in `tests/test_dashboard.py`.
+
+### Hosted on Streamlit Community Cloud
+
+The dashboard is deployed from this repo's `main` branch and redeploys on every merge.
+It installs `app/requirements.txt` with pip (no GDAL needed) and connects to Neon as
+`dashboard_reader`, a user that can only read `quake_buffers`: every transaction is
+read-only and queries stop after 15 seconds.
+
+To set it up, or to change that user's password:
+
+```bash
+python scripts/create_dashboard_role.py   # creates/re-keys dashboard_reader, writes .streamlit/secrets.toml
+```
+
+Then at [share.streamlit.io](https://share.streamlit.io), signed in with GitHub: **Create app** →
+repository `jawvt/quake-pipeline`, branch `main`, main file `app/dashboard.py` →
+**Advanced settings**: Python 3.12, and paste the contents of `.streamlit/secrets.toml`
+into **Secrets** → **Deploy**. After re-keying, paste the new file into the app's
+Settings → Secrets. `.streamlit/secrets.toml` is git-ignored; never commit it.
+Locally, the dashboard also uses that file when it exists, else `.env`.
 
 ## GitHub Actions
 

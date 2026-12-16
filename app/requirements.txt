@@ -1,0 +1,11 @@
+# Packages for the hosted dashboard (Streamlit Community Cloud installs these with pip).
+# The pipeline itself uses environment.yml (conda), because it needs GDAL; the dashboard doesn't.
+streamlit>=1.68,<2
+pydeck>=0.9,<1
+geopandas>=1.2,<2
+shapely>=2.2,<3
+pyproj>=3.8,<4
+pandas>=3.1,<4
+sqlalchemy>=2.1,<3
+psycopg[binary]>=3.3,<4
+python-dotenv>=1,<2

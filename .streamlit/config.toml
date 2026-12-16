@@ -1,7 +1,5 @@
-# Streamlit settings, read when you run `streamlit run` from this folder.
+# Streamlit settings, read when you run `streamlit run` from this folder
+# and by Streamlit Community Cloud.
 
 [browser]
 gatherUsageStats = false   # don't send usage statistics to Streamlit
-
-[server]
-address = "localhost"      # only this Mac can open the dashboard; a server deploy overrides this
