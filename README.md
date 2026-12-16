@@ -58,6 +58,19 @@ tests (`TEST_DATABASE_URL`), and can stand in for Neon: see `.env.example`.
 Settings (feed URL, buffer distance, CRS, folders) come from `.env`; see `.env.example`.
 To rebuild the boundary: `python scripts/build_boundary.py`.
 
+## Dashboard
+
+```bash
+streamlit run app/dashboard.py   # opens http://localhost:8501
+```
+
+A Streamlit page (`app/dashboard.py`) that reads `quake_buffers` from Neon: a map of the
+10 km circles coloured by magnitude, headline numbers, a table with links to each
+USGS event page, and filters for time window, magnitude and review status. It only
+reads the database. It uses `DATABASE_URL` (Neon's pooled address, made for apps),
+else `DATABASE_URL_UNPOOLED`, caches results for 10 minutes, and shows times in
+California time. The database code is in `app/data.py`, tested in `tests/test_dashboard.py`.
+
 ## GitHub Actions
 
 | Workflow | When | What |
@@ -85,7 +98,7 @@ workflows in a public repo after 60 days without a commit; re-enable it in the A
 | `pipeline/` | Pipeline steps (01 ingest, 02 buffer, 03 load) |
 | `scripts/` | One-off helpers, e.g. `check_env.py` |
 | `tests/` | pytest tests, run in CI on every pull request |
-| `app/` | Streamlit dashboard |
+| `app/` | Streamlit dashboard (`dashboard.py`) and the code that reads its data (`data.py`) |
 | `infra/` | Database setup scripts; Terraform later |
 | `compose.yaml` | Local PostGIS (`docker compose up -d`) |
 | `data/` | `raw/`, `processed/`, `lake/`: local run output (git-ignored); `reference/`: the California boundary (committed) |
